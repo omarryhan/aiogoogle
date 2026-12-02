@@ -123,3 +123,11 @@ def test_response_content_falls_back_to_data():
 
     assert Response(status_code=200, data="abc").content == "abc"
     assert Response(status_code=204).content is None
+
+
+@pytest.mark.parametrize("body", [[], {}, 0, False, ""])
+def test_response_rejects_falsy_json_with_data(body):
+    from aiogoogle.models import Response
+
+    with pytest.raises(TypeError):
+        Response(status_code=200, json=body, data="abc")
