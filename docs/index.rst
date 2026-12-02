@@ -943,6 +943,11 @@ Full example `here <https://github.com/omarryhan/aiogoogle/blob/master/examples/
 
     asyncio.run(list_files())
 
+A call returns the response body: the parsed JSON when the body is JSON, otherwise the raw text or bytes, or ``None`` when there's no body (e.g. a ``204``).
+JSON bodies are returned as they are, even when they're empty or falsy, so a method that responds with ``{}`` (as many ``delete`` methods do) returns ``{}``, not ``None``.
+To check for an empty result, test ``if not res:`` rather than ``if res is None:``.
+With ``full_res=True``, the same value is available as ``response.content``.
+
 Pagination
 ------------
 

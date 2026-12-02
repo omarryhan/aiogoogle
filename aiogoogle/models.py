@@ -307,7 +307,7 @@ class Response:
         auth_manager=None,
         user_creds=None
     ):
-        if json and data:
+        if json is not None and data is not None:
             raise TypeError("Pass either json or data, not both.")
 
         self.status_code = status_code
