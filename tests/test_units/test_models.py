@@ -109,3 +109,17 @@ async def test_media_upload_validation():
 
     mu = MediaUpload(file_path, max_size=200)
     await mu.run_validation(size_func)
+
+
+@pytest.mark.parametrize("body", [[], {}, 0, False, ""])
+def test_response_content_keeps_falsy_json(body):
+    from aiogoogle.models import Response
+
+    assert Response(status_code=200, json=body).content == body
+
+
+def test_response_content_falls_back_to_data():
+    from aiogoogle.models import Response
+
+    assert Response(status_code=200, data="abc").content == "abc"
+    assert Response(status_code=204).content is None

@@ -424,7 +424,7 @@ class Response:
         """
         Equals either ``self.json`` or ``self.data``
         """
-        return self.json or self.data
+        return self.json if self.json is not None else self.data
 
     def next_page(
         self, req_token_name=None, res_token_name=None, json_req=False
