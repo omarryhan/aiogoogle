@@ -488,3 +488,40 @@ def test_datetime_validator():
 
     with pytest.raises(ValidationError):
         datetime_validator("2024-01-31T25:00:00Z")
+
+
+@pytest.mark.parametrize(
+    "format_name, value",
+    [
+        ("int32", -(2**31)),
+        ("int32", 2**31 - 1),
+        ("int64", str(-(2**63))),
+        ("int64", str(2**63 - 1)),
+        ("uint64", "0"),
+        ("uint64", str(2**64 - 1)),
+    ],
+)
+def test_integer_format_valid_boundaries(format_name, value):
+    from aiogoogle.validate import validate
+
+    schema_type = "integer" if format_name == "int32" else "string"
+    validate(value, {"type": schema_type, "format": format_name})
+
+
+@pytest.mark.parametrize(
+    "format_name, value",
+    [
+        ("int32", -(2**31) - 1),
+        ("int32", 2**31),
+        ("int64", str(-(2**63) - 1)),
+        ("int64", str(2**63)),
+        ("uint64", "-1"),
+        ("uint64", str(2**64)),
+    ],
+)
+def test_integer_format_rejects_out_of_range_values(format_name, value):
+    from aiogoogle.validate import validate
+
+    schema_type = "integer" if format_name == "int32" else "string"
+    with pytest.raises(ValidationError):
+        validate(value, {"type": schema_type, "format": format_name})
