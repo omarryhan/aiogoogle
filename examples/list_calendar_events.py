@@ -20,9 +20,9 @@ from helpers import Aiogoogle, user_creds, client_creds
 
 
 async def list_events():
-    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as aiogoogle:
-        calendar_v3 = await aiogoogle.discover("calendar", "v3")
-        pages = await aiogoogle.as_user(
+    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as api:
+        calendar_v3 = await api.discover("calendar", "v3")
+        pages = await api.as_user(
             calendar_v3.events.list(calendarId="primary"), full_res=True
         )
     async for page in pages:

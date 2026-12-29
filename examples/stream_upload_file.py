@@ -23,9 +23,9 @@ class MyFile:
 
 
 async def stream_upload_file():
-    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as aiogoogle:
+    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as api:
         # Create API
-        drive_v3 = await aiogoogle.discover("drive", "v3")
+        drive_v3 = await api.discover("drive", "v3")
 
         req = drive_v3.files.create(
             pipe_from=MyFile(),
@@ -33,7 +33,7 @@ async def stream_upload_file():
         )
 
         # Upload file
-        upload_res = await aiogoogle.as_user(req)
+        upload_res = await api.as_user(req)
         print(f"Uploaded stream file successfully.\nFile ID: {upload_res['id']}")
 
 if __name__ == "__main__":

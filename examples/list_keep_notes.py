@@ -28,12 +28,12 @@ DISCOVERY_DOC_URL = 'https://keep.googleapis.com/$discovery/rest?version=v1'
 
 
 async def list_notes():
-    async with Aiogoogle(service_account_creds=creds) as aiogoogle:
+    async with Aiogoogle(service_account_creds=creds) as api:
         async with aiohttp.ClientSession() as session:
             async with session.get(DISCOVERY_DOC_URL) as resp:
                 disc_doc = await resp.json()
         keep = GoogleAPI(disc_doc)
-        res = await aiogoogle.as_service_account(keep.notes.list())
+        res = await api.as_service_account(keep.notes.list())
         pprint(res)
 
 

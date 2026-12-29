@@ -83,10 +83,10 @@ class SheetApiClient:
             credfile = json.load(read_file)
             asynccreds = None
             asynccreds = ServiceAccountCreds(scopes=SCOPES, **credfile)
-            async with Aiogoogle(service_account_creds=asynccreds) as aiogoogle:
-                self._sheetServiceAsync = await aiogoogle.discover("sheets", "v4")
+            async with Aiogoogle(service_account_creds=asynccreds) as api:
+                self._sheetServiceAsync = await api.discover("sheets", "v4")
             self._spreadsheetAsync = self._sheetServiceAsync.spreadsheets
-            self.aiogoogle = aiogoogle
+            self.aiogoogle = api
 
     def Create(self, title, sheets=['Sheet1']):
         print('creating sheet, title={}, sheets={}'.format(title, sheets))

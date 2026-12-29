@@ -43,7 +43,7 @@ LOCAL_ADDRESS = "localhost"
 LOCAL_PORT = 5000
 
 routes = RouteTableDef()
-aiogoogle = Aiogoogle(client_creds=CLIENT_CREDS)
+api = Aiogoogle(client_creds=CLIENT_CREDS)
 
 # ----------------------------------------#
 #                                        #
@@ -54,8 +54,8 @@ aiogoogle = Aiogoogle(client_creds=CLIENT_CREDS)
 
 @routes.get("/authorize")
 def authorize(request):
-    if aiogoogle.openid_connect.is_ready(CLIENT_CREDS):
-        uri = aiogoogle.openid_connect.authorization_url(
+    if api.openid_connect.is_ready(CLIENT_CREDS):
+        uri = api.openid_connect.authorization_url(
             client_creds=CLIENT_CREDS,
             state=state,
             nonce=nonce,
@@ -103,13 +103,13 @@ async def callback(request):
         if returned_state != state:
             return Response(text="NO", status=500)
         # Step D & E (D send grant code, E receive token info)
-        full_user_creds = await aiogoogle.openid_connect.build_user_creds(
+        full_user_creds = await api.openid_connect.build_user_creds(
             grant=request.query.get("code"),
             client_creds=CLIENT_CREDS,
             nonce=nonce,
             verify=False,
         )
-        full_user_info = await aiogoogle.openid_connect.get_user_info(full_user_creds)
+        full_user_info = await api.openid_connect.get_user_info(full_user_creds)
         return Response(
             text=f"full_user_creds: {pprint.pformat(full_user_creds)}\n\nfull_user_info: {pprint.pformat(full_user_info)}"
         )

@@ -38,7 +38,7 @@ LOCAL_ADDRESS = "localhost"
 LOCAL_PORT = 5000
 
 routes = RouteTableDef()
-aiogoogle = Aiogoogle(client_creds=CLIENT_CREDS)
+api = Aiogoogle(client_creds=CLIENT_CREDS)
 
 # ----------------------------------------#
 #                                        #
@@ -49,8 +49,8 @@ aiogoogle = Aiogoogle(client_creds=CLIENT_CREDS)
 
 @routes.get("/authorize")
 def authorize(request):
-    if aiogoogle.oauth2.is_ready(CLIENT_CREDS):
-        uri = aiogoogle.oauth2.authorization_url(
+    if api.oauth2.is_ready(CLIENT_CREDS):
+        uri = api.oauth2.authorization_url(
             client_creds=CLIENT_CREDS,
             state=state,
             access_type="offline",
@@ -97,7 +97,7 @@ async def callback(request):
         if returned_state != state:
             return Response(text="NO", status=500)
         # Step D & E (D send grant code, E receive token info)
-        full_user_creds = await aiogoogle.oauth2.build_user_creds(
+        full_user_creds = await api.oauth2.build_user_creds(
             grant=request.query.get("code"), client_creds=CLIENT_CREDS
         )
         return json_response(full_user_creds)

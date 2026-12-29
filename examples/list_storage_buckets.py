@@ -30,9 +30,9 @@ creds = ServiceAccountCreds(
 
 
 async def list_storage_buckets(project_id=creds["project_id"]):
-    async with Aiogoogle(service_account_creds=creds) as aiogoogle:
-        storage = await aiogoogle.discover("storage", "v1")
-        res = await aiogoogle.as_service_account(
+    async with Aiogoogle(service_account_creds=creds) as api:
+        storage = await api.discover("storage", "v1")
+        res = await api.as_service_account(
             storage.buckets.list(project=creds["project_id"])
         )
         pprint(res)

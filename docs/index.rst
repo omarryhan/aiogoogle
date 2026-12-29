@@ -112,13 +112,15 @@ Integrate OAuth2 in an existing web app
 
 If you want to integrate OAuth2 in an existing web app, or use it on many users (not just your personal account), then follow these steps:
 
+The snippets below use ``api`` for an instantiated ``Aiogoogle`` client, keeping it distinct from the imported ``aiogoogle`` module.
+
 1. Generate an authentication URL and send it to the user you wish to access their data on their behalf.
 
 .. code-block:: python3
 
     @app.route('/authorize')
     def authorize(request):
-        uri = aiogoogle.oauth2.authorization_url(
+        uri = api.oauth2.authorization_url(
             client_creds={
                 'client_id': '...',
                 'client_secret': '...',
@@ -149,7 +151,7 @@ If you want to integrate OAuth2 in an existing web app, or use it on many users 
 
         # Here we request the access and refresh token
         elif request.args.get('code'):
-            full_user_creds = await aiogoogle.oauth2.build_user_creds(
+            full_user_creds = await api.oauth2.build_user_creds(
                 grant = request.args.get('code'),
                 client_creds = CLIENT_CREDS
             )
@@ -219,7 +221,7 @@ As before, we first redirect the user to the authorization prompt page.
 
     @app.route('/authorize')
     def authorize(request):
-        uri = aiogoogle.openid_connect.authorization_url(
+        uri = api.openid_connect.authorization_url(
             client_creds={
                 'client_id': '...',
                 'client_secret': '...',
@@ -269,7 +271,7 @@ If you want to understand what the rest of the claims are used for, please head 
 
         elif request.args.get('code'):
             # Returns an access and refresh token
-            full_user_creds = await aiogoogle.openid_connect.build_user_creds(
+            full_user_creds = await api.openid_connect.build_user_creds(
                 grant=request.args.get('code'),
                 client_creds=CLIENT_CREDS,
                 nonce=nonce,  # Same nonce as above
@@ -278,7 +280,7 @@ If you want to understand what the rest of the claims are used for, please head 
 
             # A dict having claims of the user e.g. the sub claim and iat claim.
             # Check https://developers.google.com/identity/protocols/oauth2/openid-connect#an-id-tokens-payload for more info
-            full_user_info = await aiogoogle.openid_connect.get_user_info(full_user_creds)
+            full_user_info = await api.openid_connect.get_user_info(full_user_creds)
 
             # Here you should save both full_user_creds and full_user_info to a db if your app will be serving multiple users.
             return response.text(
@@ -346,9 +348,9 @@ Full example `here <https://github.com/omarryhan/aiogoogle/blob/master/examples/
 
 
     async def list_storage_buckets(project_id=creds["project_id"]):
-        async with Aiogoogle(service_account_creds=creds) as aiogoogle:
-            storage = await aiogoogle.discover("storage", "v1")
-            res = await aiogoogle.as_service_account(
+        async with Aiogoogle(service_account_creds=creds) as api:
+            storage = await api.discover("storage", "v1")
+            res = await api.as_service_account(
                 storage.buckets.list(project=creds["project_id"])
             )
             print(res)
@@ -389,14 +391,14 @@ Then:
 
 
     async def list_storage_buckets(project_id=creds["project_id"]):
-        aiogoogle = Aiogoogle(service_account_creds=creds)
+        api = Aiogoogle(service_account_creds=creds)
 
         # Notice this line. Here, Aiogoogle loads the service account key.
-        await aiogoogle.service_account_manager.detect_default_creds_source()
+        await api.service_account_manager.detect_default_creds_source()
 
-        async with aiogoogle:
-            storage = await aiogoogle.discover("storage", "v1")
-            res = await aiogoogle.as_service_account(
+        async with api:
+            storage = await api.discover("storage", "v1")
+            res = await api.as_service_account(
                 storage.buckets.list(project=creds["project_id"])
             )
 
@@ -447,9 +449,9 @@ Using an API key is suitable for when you only want to access public data.
 
 .. code-block:: python3
 
-    async with Aiogoogle(api_key='...') as aiogoogle:
-        google_api = await aiogoogle.discover('google_api', 'v1')
-        result = await aiogoogle.as_api_key(
+    async with Aiogoogle(api_key='...') as api:
+        google_api = await api.discover('google_api', 'v1')
+        result = await api.as_api_key(
             google_api.foo.bar(baz='foo')
         )
 
@@ -491,9 +493,9 @@ Let's discover the `urlshortener` discovery document and create an Aiogoogle rep
     async def create_api(name, version):
         async with Aiogoogle(
             user_creds={'access_token': '...', 'refresh_token': '...'}  # Or use the UserCreds object. Same thing.
-        ) as aiogoogle:
+        ) as api:
             # Downloads the API specs and creates an API object
-            return await aiogoogle.discover(name, version)
+            return await api.discover(name, version)
 
     url_shortener = asyncio.run(
         create_api('urlshortener', 'v1')
@@ -707,9 +709,9 @@ When creating an Aiogoogle object, it defaults to using an `Aiohttp <https://git
     api_key = 'you_api_key'
 
     async def shorten_urls(long_url):
-        async with Aiogoogle(api_key=api_key) as aiogoogle:
-            url_shortener = await aiogoogle.discover('urlshortener', 'v1')
-            short_url = await aiogoogle.as_api_key(  # the request is being sent here
+        async with Aiogoogle(api_key=api_key) as api:
+            url_shortener = await api.discover('urlshortener', 'v1')
+            short_url = await api.as_api_key(  # the request is being sent here
                 url_shortener.url.insert(
                     json=dict(
                         longUrl=long_url
@@ -742,9 +744,9 @@ Send Requests Concurrently
     from pprint import pprint
 
     async def shorten_url(long_urls):
-        async with Aiogoogle(api_key=api_key) as aiogoogle:
-            url_shortener = await aiogoogle.discover('urlshortener', 'v1')
-            short_urls = await aiogoogle.as_api_key(
+        async with Aiogoogle(api_key=api_key) as api:
+            url_shortener = await api.discover('urlshortener', 'v1')
+            short_urls = await api.as_api_key(
 
                 url_shortener.url.insert(
                     json=dict(
@@ -794,10 +796,10 @@ Send As API key
     api_key = 'abc123'
 
     async def translate_to_latin(words):
-        async with Aiogoogle(api_key=api_key) as aiogoogle:
-            language = await aiogoogle.discover('translate', 'v2')
+        async with Aiogoogle(api_key=api_key) as api:
+            language = await api.discover('translate', 'v2')
             words = dict(q=[words], target='la')
-            result = await aiogoogle.as_api_key(
+            result = await api.as_api_key(
                 language.translations.translate(json=words)
             )
         pprint.pprint(result)
@@ -829,9 +831,9 @@ Send As User
     from pprint import pprint
 
     async def get_calendar_events():
-        async with Aiogoogle(user_creds={'access_token': '...', 'refresh_token': '...'}) as aiogoogle:
-            calendar_v3 = await aiogoogle.discover('calendar', 'v3')
-            result = await aiogoogle.as_user(
+        async with Aiogoogle(user_creds={'access_token': '...', 'refresh_token': '...'}) as api:
+            calendar_v3 = await api.discover('calendar', 'v3')
+            result = await api.as_user(
                 calendar_v3.events.list(
                     calendarId="primary",
                     maxResults=1
@@ -933,9 +935,9 @@ Full example `here <https://github.com/omarryhan/aiogoogle/blob/master/examples/
     user_creds = {'access_token': '...', 'refresh_token': '...'}
 
     async def list_files():
-        async with Aiogoogle(user_creds=user_creds) as aiogoogle:
-            drive_v3 = await aiogoogle.discover('drive', 'v3')
-            json_res = await aiogoogle.as_user(
+        async with Aiogoogle(user_creds=user_creds) as api:
+            drive_v3 = await api.discover('drive', 'v3')
+            json_res = await api.as_user(
                 drive_v3.files.list(),
             )
             for file in json_res['files']:
@@ -954,9 +956,9 @@ Pagination
 .. code-block:: python3
 
     async def list_files():
-        async with Aiogoogle(user_creds=user_creds) as aiogoogle:
-            drive_v3 = await aiogoogle.discover('drive', 'v3')
-            full_res = await aiogoogle.as_user(
+        async with Aiogoogle(user_creds=user_creds) as api:
+            drive_v3 = await api.discover('drive', 'v3')
+            full_res = await api.as_user(
                 drive_v3.files.list(),
                 full_res=True
             )
@@ -972,9 +974,9 @@ Download a File from Google Drive
 .. code-block:: python3
 
     async def download_file(file_id, path):
-        async with Aiogoogle(user_creds=user_creds) as aiogoogle:
-            drive_v3 = await aiogoogle.discover('drive', 'v3')
-            await aiogoogle.as_user(
+        async with Aiogoogle(user_creds=user_creds) as api:
+            drive_v3 = await api.discover('drive', 'v3')
+            await api.as_user(
                 drive_v3.files.get(fileId=file_id, download_file=path, alt='media'),
             )
     asyncio.run(download_file('abc123', '/home/user/Desktop/my_file.zip'))
@@ -985,9 +987,9 @@ Upload a File to Google Drive
 .. code-block:: python3
 
     async def upload_file(path):
-        async with Aiogoogle(user_creds=user_creds) as aiogoogle:
-            drive_v3 = await aiogoogle.discover('drive', 'v3')
-            await aiogoogle.as_user(
+        async with Aiogoogle(user_creds=user_creds) as api:
+            drive_v3 = await api.discover('drive', 'v3')
+            await api.as_user(
                 drive_v3.files.create(upload_file=path)
             )
     asyncio.run(upload_file('/home/aiogoogle/Documents/my_cool_gif.gif/'))
@@ -1004,9 +1006,9 @@ Full example `here <https://github.com/omarryhan/aiogoogle/blob/master/examples/
 			yield chunk
 
     async def upload_iterable(iterable):
-        async with Aiogoogle(user_creds=user_creds) as aiogoogle:
-            drive_v3 = await aiogoogle.discover('drive', 'v3')
-            await aiogoogle.as_user(
+        async with Aiogoogle(user_creds=user_creds) as api:
+            drive_v3 = await api.discover('drive', 'v3')
+            await api.as_user(
                 drive_v3.files.create(pipe_from=iterable)
             )
     asyncio.run(upload_file(yield_file()))
@@ -1019,10 +1021,10 @@ List Your Contacts
     import asyncio
 
     async def list_contacts():
-        aiogoogle = Aiogoogle(user_creds=user_creds)
-        people_v1 = await aiogoogle.discover('people', 'v1')
-        async with aiogoogle:
-            contacts_book = await aiogoogle.as_user(
+        api = Aiogoogle(user_creds=user_creds)
+        people_v1 = await api.discover('people', 'v1')
+        async with api:
+            contacts_book = await api.as_user(
                 people_v1.people.connections.list(
                     resourceName='people/me',
                     personFields='names,phoneNumbers'
@@ -1042,9 +1044,9 @@ List Calendar Events
 .. code-block:: python3
 
     async def list_events():
-        async with Aiogoogle(user_creds=user_creds) as aiogoogle:
-            calendar_v3 = await aiogoogle.discover('calendar', 'v3')
-            res = await aiogoogle.as_user(
+        async with Aiogoogle(user_creds=user_creds) as api:
+            calendar_v3 = await api.discover('calendar', 'v3')
+            res = await api.as_user(
                 calendar_v3.events.list(calendarId='primary')
             )
             pprint.pprint(res)
@@ -1059,15 +1061,15 @@ We disable ``raise_for_status`` here, to prevent raising an HTTP error on invali
    async def verify_purchase(token, package_name, product_id):
        async with Aiogoogle(
                service_account_creds=creds
-       ) as aiogoogle:
-           publisher_api = await aiogoogle.discover('androidpublisher', 'v3')
+       ) as api:
+           publisher_api = await api.discover('androidpublisher', 'v3')
 
            request = publisher_api.purchases.products.get(
                token=token,
                productId=product_id,
                packageName=package_name)
 
-           validation_result = await aiogoogle.as_service_account(
+           validation_result = await api.as_service_account(
                request,
                full_res=True,
                raise_for_status=False
@@ -1100,8 +1102,8 @@ e.g.
     from aiogoogle.sessions.curio_asks_session import CurioAsksSession
 
     async def main():
-        async with Aiogoogle(session_factory=CurioAsksSession) as aiogoogle:
-            youtube = await aiogoogle.discover('youtube', 'v3')
+        async with Aiogoogle(session_factory=CurioAsksSession) as api:
+            youtube = await api.discover('youtube', 'v3')
 
     curio.run(main)
 
@@ -1117,9 +1119,9 @@ Another e.g.
     from aiogoogle.sessions.curio_asks_session import CurioAsksSession
 
     async def list_events():
-        async with Aiogoogle(user_creds=user_creds, client_creds=client_creds, session_factory=CurioAsksSession) as aiogoogle:
-            calendar_v3 = await aiogoogle.discover('calendar', 'v3')
-            events = await aiogoogle.as_user(
+        async with Aiogoogle(user_creds=user_creds, client_creds=client_creds, session_factory=CurioAsksSession) as api:
+            calendar_v3 = await api.discover('calendar', 'v3')
+            events = await api.as_user(
                 calendar_v3.events.list(calendarId='primary'),
             )
         pprint.pprint(events)
@@ -1139,9 +1141,9 @@ The same with asyncio would look like this:
     from aiogoogle.sessions.aiohttp_session import AiohttpSession  # Default
 
     async def list_events():
-        async with Aiogoogle(user_creds=user_creds, client_creds=client_creds, session_factory=AiohttpSession) as aiogoogle:
-            calendar_v3 = await aiogoogle.discover('calendar', 'v3')
-            events = await aiogoogle.as_user(
+        async with Aiogoogle(user_creds=user_creds, client_creds=client_creds, session_factory=AiohttpSession) as api:
+            calendar_v3 = await api.discover('calendar', 'v3')
+            events = await api.as_user(
                 calendar_v3.events.list(calendarId='primary'),
             )
         pprint.pprint(events)
@@ -1166,9 +1168,9 @@ And Trio:
     from aiogoogle.sessions.trio_asks_session import TrioAsksSession   # Default
 
     async def list_events():
-        async with Aiogoogle(user_creds=user_creds, client_creds=client_creds, session_factory=TrioAsksSession) as aiogoogle:
-            calendar_v3 = await aiogoogle.discover('calendar', 'v3')
-            events = await aiogoogle.as_user(
+        async with Aiogoogle(user_creds=user_creds, client_creds=client_creds, session_factory=TrioAsksSession) as api:
+            calendar_v3 = await api.discover('calendar', 'v3')
+            events = await api.as_user(
                 calendar_v3.events.list(calendarId='primary'),
             )
         pprint.pprint(events)

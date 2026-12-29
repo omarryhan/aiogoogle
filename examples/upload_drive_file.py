@@ -19,9 +19,9 @@ from helpers import Aiogoogle, user_creds, client_creds
 
 
 async def upload_file(full_path, new_name):
-    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as aiogoogle:
+    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as api:
         # Create API
-        drive_v3 = await aiogoogle.discover("drive", "v3")
+        drive_v3 = await api.discover("drive", "v3")
 
         req = drive_v3.files.create(
             upload_file=full_path,
@@ -35,11 +35,11 @@ async def upload_file(full_path, new_name):
         req.upload_file_content_type = mimetypes.guess_type(full_path)[0] 
 
         # Upload file
-        upload_res = await aiogoogle.as_user(req)
+        upload_res = await api.as_user(req)
         print("Uploaded {} successfully.\nFile ID: {}".format(full_path, upload_res['id']))
         # file_id = upload_res["id"]
         # # Rename uploaded file
-        # await aiogoogle.as_user(
+        # await api.as_user(
         #     drive_v3.files.update(fileId=file_id, json={"name": new_name})
         # )
         # print("Renamed {} to {} successfully!".format(full_path, new_name))

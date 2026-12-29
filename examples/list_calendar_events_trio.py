@@ -13,9 +13,9 @@ async def list_events():
         user_creds=user_creds,
         client_creds=client_creds,
         session_factory=TrioAsksSession,
-    ) as aiogoogle:
-        calendar_v3 = await aiogoogle.discover("calendar", "v3")
-        events = await aiogoogle.as_user(
+    ) as api:
+        calendar_v3 = await api.discover("calendar", "v3")
+        events = await api.as_user(
             calendar_v3.events.list(calendarId="primary"), full_res=True
         )
     async for page in events:

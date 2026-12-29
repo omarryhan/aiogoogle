@@ -45,11 +45,11 @@ class MyFile:
 
 
 async def stream_file(file_id):
-    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as aiogoogle:
-        drive_v3 = await aiogoogle.discover("drive", "v3")
+    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as api:
+        drive_v3 = await api.discover("drive", "v3")
 
         # Stream the file
-        await aiogoogle.as_user(
+        await api.as_user(
             drive_v3.files.get(fileId=file_id, pipe_to=MyFile(), alt="media")
         )
 
