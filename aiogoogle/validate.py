@@ -171,10 +171,10 @@ def string_validator(value, schema_name=None):
 
 @handle_type_and_value_errors
 def int32_validator(value, schema_name=None):
-    if (int(value) > 2147483648) or (int(value) < -2147483648):
+    if (int(value) > 2147483647) or (int(value) < -2147483648):
         raise ValidationError(
             make_validation_error_msg(
-                value, "Integer between -2147483648 and 2147483648", schema_name
+                value, "Integer between -2147483648 and 2147483647", schema_name
             )
         )
 
@@ -191,11 +191,11 @@ def uint32_validator(value, schema_name=None):
 
 @handle_type_and_value_errors
 def int64_validator(value, schema_name=None):
-    if (int(value) > 9223372036854775807) or (int(value) < -9223372036854775807):
+    if (int(value) > 9223372036854775807) or (int(value) < -9223372036854775808):
         raise ValidationError(
             make_validation_error_msg(
                 value,
-                "Integer between -9,223,372,036,854,775,807 and -9,223,372,036,854,775,807",
+                "Integer between -9,223,372,036,854,775,808 and 9,223,372,036,854,775,807",
                 schema_name,
             )
         )
@@ -203,11 +203,11 @@ def int64_validator(value, schema_name=None):
 
 @handle_type_and_value_errors
 def uint64_validator(value, schema_name=None):
-    if (int(value) > 9223372036854775807 * 2) or (int(value) < 0):
+    if (int(value) > 18446744073709551615) or (int(value) < 0):
         raise ValidationError(
             make_validation_error_msg(
                 value,
-                "Integer between 0 and 9,223,372,036,854,775,807 * 2",
+                "Integer between 0 and 18,446,744,073,709,551,615",
                 schema_name,
             )
         )
