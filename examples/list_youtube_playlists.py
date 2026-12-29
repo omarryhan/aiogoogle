@@ -23,10 +23,10 @@ from helpers import Aiogoogle, user_creds, client_creds
 
 
 async def list_playlists():
-    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as aiogoogle:
-        youtube_v3 = await aiogoogle.discover("youtube", "v3")
+    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as api:
+        youtube_v3 = await api.discover("youtube", "v3")
         req = youtube_v3.playlists.list(part="snippet", mine=True)
-        res = await aiogoogle.as_user(req)
+        res = await api.as_user(req)
     pprint.pprint(res)
 
 

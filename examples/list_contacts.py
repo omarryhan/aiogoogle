@@ -25,8 +25,8 @@ from helpers import Aiogoogle, user_creds, client_creds
 
 
 async def list_contacts():
-    aiogoogle = Aiogoogle(user_creds=user_creds, client_creds=client_creds)
-    people_v1 = await aiogoogle.discover("people", "v1")
+    api = Aiogoogle(user_creds=user_creds, client_creds=client_creds)
+    people_v1 = await api.discover("people", "v1")
 
     contacts_list = []
 
@@ -44,8 +44,8 @@ async def list_contacts():
                 name = connection["names"][0]["displayName"]
             contacts_list.append({name: num})
 
-    async with aiogoogle:
-        pages = await aiogoogle.as_user(
+    async with api:
+        pages = await api.as_user(
             people_v1.people.connections.list(
                 resourceName="people/me", personFields="names,phoneNumbers"
             ),

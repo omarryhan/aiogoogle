@@ -30,8 +30,8 @@ async def upload_storage_bucket(
     file_paths=["/mnt/c/Users/Omar/Desktop/one.csv", "/mnt/c/Users/Omar/Desktop/two.csv"],
     content_type="text/csv"
 ):
-    async with Aiogoogle(service_account_creds=creds) as aiogoogle:
-        storage = await aiogoogle.discover("storage", "v1")
+    async with Aiogoogle(service_account_creds=creds) as api:
+        storage = await api.discover("storage", "v1")
         req1 = storage.objects.insert(
             bucket=bucket,
             name=file_names[0],
@@ -45,7 +45,7 @@ async def upload_storage_bucket(
         # You can autodetect mimetypes using python's built in `mimetypes` library
         req1.upload_file_content_type = content_type
         req2.upload_file_content_type = content_type
-        res = await aiogoogle.as_service_account(req1, req2)
+        res = await api.as_service_account(req1, req2)
         pprint(res)
 
 if __name__ == "__main__":

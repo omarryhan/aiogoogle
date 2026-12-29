@@ -41,18 +41,18 @@ Example:
 
 
 async def download_file(file_id, dir_path):
-    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as aiogoogle:
-        drive_v3 = await aiogoogle.discover("drive", "v3")
+    async with Aiogoogle(user_creds=user_creds, client_creds=client_creds) as api:
+        drive_v3 = await api.discover("drive", "v3")
 
         # First get the name of the file
-        info_res = await aiogoogle.as_user(drive_v3.files.get(fileId=file_id))
+        info_res = await api.as_user(drive_v3.files.get(fileId=file_id))
 
         # Make full path
         file_name = info_res["name"]
         full_path = os.path.join(dir_path, file_name)
 
         # Second download the file
-        await aiogoogle.as_user(
+        await api.as_user(
             drive_v3.files.get(fileId=file_id, download_file=full_path, alt="media"),
             full_res=True,
         )

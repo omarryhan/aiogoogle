@@ -26,20 +26,20 @@ creds = ServiceAccountCreds(
 
 
 async def list_storage_buckets(project_id=creds["project_id"]):
-    aiogoogle = Aiogoogle(service_account_creds=creds)
-    await aiogoogle.service_account_manager.detect_default_creds_source()
+    api = Aiogoogle(service_account_creds=creds)
+    await api.service_account_manager.detect_default_creds_source()
 
-    async with aiogoogle:
-        storage = await aiogoogle.discover("storage", "v1")
-        res = await aiogoogle.as_service_account(
+    async with api:
+        storage = await api.discover("storage", "v1")
+        res = await api.as_service_account(
             storage.buckets.list(project=creds["project_id"])
         )
 
     # Doing it again just to show that you only need to call
     # `detect_default_creds_source` once.
-    async with aiogoogle:
-        storage = await aiogoogle.discover("storage", "v1")
-        res = await aiogoogle.as_service_account(
+    async with api:
+        storage = await api.discover("storage", "v1")
+        res = await api.as_service_account(
             storage.buckets.list(project=creds["project_id"])
         )
 

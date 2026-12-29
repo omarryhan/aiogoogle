@@ -35,8 +35,8 @@ CLIENT_CREDS = {
 
 async def main():
     nonce = create_secret()
-    aiogoogle = Aiogoogle(client_creds=CLIENT_CREDS)
-    uri = aiogoogle.openid_connect.authorization_url(
+    api = Aiogoogle(client_creds=CLIENT_CREDS)
+    uri = api.openid_connect.authorization_url(
         client_creds=CLIENT_CREDS,
         nonce=nonce,
         access_type="offline",
@@ -45,10 +45,10 @@ async def main():
     )
     webbrowser.open_new_tab(uri)
     grant = input("Paste the code you received here, then press Enter \n")
-    full_user_creds = await aiogoogle.openid_connect.build_user_creds(
+    full_user_creds = await api.openid_connect.build_user_creds(
         grant=grant, client_creds=CLIENT_CREDS, nonce=nonce, verify=False
     )
-    full_user_info = await aiogoogle.openid_connect.get_user_info(full_user_creds)
+    full_user_info = await api.openid_connect.get_user_info(full_user_creds)
     print(
         f"full_user_creds: {pprint.pformat(full_user_creds)}\n\nfull_user_info: {pprint.pformat(full_user_info)}"
     )
