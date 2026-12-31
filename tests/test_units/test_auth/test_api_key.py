@@ -18,33 +18,30 @@ def key2():
     return "asjdaosdniaurn3uh2873he9has9dhASDQ(Dasd"
 
 
-# TODO: Replace urlshortener_v1 API with one that is not deprecated by Google
-# def test_google_api_is_functional(manager, create_api, key1):
-#     api = create_api("urlshortener", "v1")
-#     request_with_key = api.url.get(key=key1, shortUrl="asdasd", validate=False)
-#     assert key1 in request_with_key.url
+def test_google_api_is_functional(manager, create_api, key1):
+    api = create_api("youtube", "v3")
+    request_with_key = api.search.list(part="snippet", q="aiogoogle", key=key1)
+    assert key1 in request_with_key.url
 
 
 # --- tests begin here
 
 
-# TODO: Replace urlshortener_v1 API with one that is not deprecated by Google
-# def test_doesnt_add_key_when_existing(manager, create_api, key1):
-#     api = create_api("urlshortener", "v1")
-#     request_with_key = api.url.get(key=key1, shortUrl="asdasd", validate=False)
-#     new_request = manager.authorize(request_with_key, key1)
-#     assert request_with_key.url == new_request.url
+def test_doesnt_add_key_when_existing(manager, create_api, key1):
+    api = create_api("youtube", "v3")
+    request_with_key = api.search.list(part="snippet", q="aiogoogle", key=key1)
+    new_request = manager.authorize(request_with_key, key1)
+    assert request_with_key.url == new_request.url
 
 
-# TODO: Replace urlshortener_v1 API with one that is not deprecated by Google
-# def test_adds_key_to_url_with_query(manager, create_api, key1):
-#     api = create_api("urlshortener", "v1")
-#     request_with_key = api.url.get(
-#         shortUrl="asdasd", key=key1
-#     )  # Must be kept in this order for this test to pass
-#     request_without_key = api.url.get(shortUrl="asdasd")
-#     request_without_key_authorized = manager.authorize(request_without_key, key1)
-#     assert request_without_key_authorized.url == request_with_key.url
+def test_adds_key_to_url_with_query(manager, create_api, key1):
+    api = create_api("youtube", "v3")
+    request_with_key = api.search.list(
+        part="snippet", q="aiogoogle", key=key1
+    )  # key must be last so that it matches the URL built by authorize()
+    request_without_key = api.search.list(part="snippet", q="aiogoogle")
+    request_without_key_authorized = manager.authorize(request_without_key, key1)
+    assert request_without_key_authorized.url == request_with_key.url
 
 
 def test_adds_key_to_url_without_query(manager, key1):

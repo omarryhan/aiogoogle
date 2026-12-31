@@ -426,17 +426,33 @@ def test_unresumable_upload(create_api):
     assert req.media_upload.resumable is None
 
 
-@pytest.mark.skip(reason="Replace urlshortener_v1 API with one that is not deprecated by Google")
-def test_fix_params(create_api):
-    urlshortener = create_api("urlshortener", "v1")
-    # It is 'start-token' in the disc doc. This checks that dashes are converted to underscores so that they can be passed as kwargs
-    assert "start_token" in urlshortener.url.list.parameters
-    req = urlshortener.url.list(start_token="mehh")
+def test_fix_params():
+    # No active Google API exposes a dash in a parameter name anymore, so keep
+    # testing the dash conversion with a minimal method spec.
+    method = Method(
+        name="list",
+        method_specs={
+            "path": "items",
+            "httpMethod": "GET",
+            "parameters": {
+                "start-token": {"type": "string", "location": "query"},
+            },
+        },
+        global_parameters={},
+        schemas={},
+        batch_path="batch",
+        service_path="example/v1/",
+        root_url="https://www.googleapis.com/",
+        validate=False,
+    )
+    # It is 'start-token' in the method spec. This checks that dashes are converted to underscores so that they can be passed as kwargs
+    assert "start_token" in method.parameters
+    req = method(start_token="mehh")
     assert (
         req.url
-        == "https://www.googleapis.com/urlshortener/v1/url/history?start-token=mehh"
+        == "https://www.googleapis.com/example/v1/items?start-token=mehh"
     )  # Back to 'start-token' instead of 'start_token'
-    assert "start_token" in urlshortener.url.list.parameters
+    assert "start_token" in method.parameters
 
 
 def test_arrays_passed_as_uri_params_are_encoded_as_separate_url_args(create_api):
